@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Tesla充电">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Tesla 充电规划器</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="planner" aria-labelledby="title">
+        <div class="header">
+          <p class="eyebrow">Model 3 Home Charging</p>
+          <h1 id="title">Tesla 充电规划器</h1>
+          <p class="summary">输入当前电量，直接选择想几点充好。页面只显示可行时间：从最快 32A 到最慢 5A。</p>
+        </div>
+
+        <form class="controls" id="plannerForm">
+          <label class="field primary-field">
+            <span>当前电量</span>
+            <div class="input-row">
+              <input id="currentSoc" name="currentSoc" type="number" min="0" max="100" step="1" value="40" inputmode="decimal" autocomplete="off">
+              <span>%</span>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>目标电量</span>
+            <div class="input-row">
+              <input id="targetSoc" name="targetSoc" type="number" min="1" max="100" step="1" value="100" inputmode="decimal" autocomplete="off">
+              <span>%</span>
+            </div>
+          </label>
+
+          <div class="field target-time-field">
+            <span>选择完成时间</span>
+            <div class="time-summary" id="timeSummary">正在计算可行时间...</div>
+            <div class="target-time-groups" id="targetTimeGroups" aria-label="可选完成时间"></div>
+          </div>
+
+          <details class="settings">
+            <summary>校准设置</summary>
+            <div class="settings-grid">
+              <label class="field small">
+                <span>基础速度校准</span>
+                <div class="input-row">
+                  <input id="fullChargeHours" name="fullChargeHours" type="number" min="1" max="24" step="0.1" value="6.7" inputmode="decimal">
+                  <span>h</span>
+                </div>
+              </label>
+              <label class="field small">
+                <span>快充电流</span>
+                <div class="input-row">
+                  <input id="maxAmps" name="maxAmps" type="number" min="5" max="32" step="1" value="32" inputmode="numeric">
+                  <span>A</span>
+                </div>
+              </label>
+              <label class="field small">
+                <span>慢充电流</span>
+                <div class="input-row">
+                  <input id="slowAmps" name="slowAmps" type="number" min="1" max="30" step="1" value="5" inputmode="numeric">
+                  <span>A</span>
+                </div>
+              </label>
+              <label class="field small">
+                <span>最低可设</span>
+                <div class="input-row">
+                  <input id="minAmps" name="minAmps" type="number" min="1" max="30" step="1" value="5" inputmode="numeric">
+                  <span>A</span>
+                </div>
+              </label>
+              <label class="field small">
+                <span>开始减速电量</span>
+                <div class="input-row">
+                  <input id="taperStartSoc" name="taperStartSoc" type="number" min="50" max="99" step="1" value="82" inputmode="numeric">
+                  <span>%</span>
+                </div>
+              </label>
+              <label class="field small">
+                <span>满电速度系数</span>
+                <div class="input-row">
+                  <input id="fullRateFactor" name="fullRateFactor" type="number" min="0.2" max="1" step="0.05" value="0.20" inputmode="decimal">
+                  <span>x</span>
+                </div>
+              </label>
+            </div>
+          </details>
+        </form>
+
+        <div class="error" id="errorBox" role="alert" hidden></div>
+
+        <section class="install-hint" aria-label="主屏提示">
+          <strong>手机小技巧</strong>
+          <span>在 iPhone Safari 里点分享，然后“添加到主屏幕”，下次会像 App 一样打开。</span>
+        </section>
+
+        <section class="results" aria-label="充电方案">
+          <article class="result-card recommendation">
+            <div class="card-top">
+              <div>
+                <p class="label">推荐方案</p>
+                <h2 id="recommendTitle">--</h2>
+              </div>
+              <span class="pill" id="recommendPill">最少操作</span>
+            </div>
+            <div class="metric-row compact">
+              <div>
+                <span>现在动作</span>
+                <strong id="recommendAction">--</strong>
+              </div>
+              <div>
+                <span>预计结果</span>
+                <strong id="recommendResult">--</strong>
+              </div>
+            </div>
+            <p class="note" id="recommendNote"></p>
+            <div class="actions">
+              <button class="primary-action" id="calendarButton" type="button" hidden>创建日历提醒</button>
+              <button class="secondary-action" id="copyButton" type="button">复制设置</button>
+            </div>
+          </article>
+
+          <article class="result-card" id="switchCard">
+            <div class="card-top">
+              <div>
+                <p class="label">备用方案</p>
+                <h2>32A 先冲，再切 5A</h2>
+              </div>
+              <span class="pill" id="switchPill">自动计算</span>
+            </div>
+            <div class="timeline" id="switchTimeline"></div>
+            <p class="note" id="switchNote"></p>
+            <div class="actions">
+              <button class="secondary-action" id="switchCalendarButton" type="button" hidden>创建切换提醒</button>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

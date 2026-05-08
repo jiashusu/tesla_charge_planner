@@ -1,0 +1,17 @@
+{
+  "name": "Tesla 充电规划器",
+  "short_name": "Tesla充电",
+  "description": "手机友好的 Tesla 家充电流与提醒规划器。",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f5f7f8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
